@@ -14,3 +14,5 @@ V2 decision: replace generic dashboard with investigation-first workbench; backe
 2026-12-21 — Repository smoke passed for save, list, latest review and counts via Node SQLite with transaction wrapper bypassed. API suite blocked on Supertest. better-sqlite3 native binary absent.
 
 2026-12-21 — GSD UI phase and review instructions inspected. No .planning roadmap, used installed gsd-ui-researcher directly. A labeled top bar over 272 | fluid | 312 leaves 616px at 1200 versus 552 with vertical rail. Selected A for discoverability and evidence width. Local contrast calculation in DESIGN_SYSTEM. Hosted Canva, Sites and visualization services excluded from offline work. No plugin installation. Playwright launched Chrome.
+
+2026-12-21 — Workbench shell, case filters, review, preferences and responsive tokens written. 21 unit tests passed again. Browser validation pending awareness and report routes.
