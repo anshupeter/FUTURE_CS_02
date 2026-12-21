@@ -46,9 +46,9 @@ export function repository(db:Database.Database){
   return get(id)!
  })
  function list(page:number,limit:number,verdict:string,q:string){
-  const rows=db.prepare(summary+` WHERE (?='' OR COALESCE(r.verdict,'Pending')=?)
+  const rows=db.prepare(summary+` WHERE (?='' OR (?='Reviewed' AND r.verdict IS NOT NULL) OR COALESCE(r.verdict,'Pending')=?)
    AND instr(lower(subject_redacted||' '||sender_redacted||' '||i.id),lower(?))>0
-   ORDER BY i.created_at DESC,i.rowid DESC LIMIT ? OFFSET ?`).all(verdict,verdict,q,limit+1,(page-1)*limit) as Row[]
+   ORDER BY i.created_at DESC,i.rowid DESC LIMIT ? OFFSET ?`).all(verdict,verdict,verdict,q,limit+1,(page-1)*limit) as Row[]
   return {items:rows.slice(0,limit).map(unpack),more:rows.length>limit}
  }
  function dashboard(){

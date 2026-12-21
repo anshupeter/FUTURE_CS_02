@@ -112,9 +112,9 @@ function Workbench({revision,refresh}:{revision:number;refresh:()=>void}){
  <h1>{c.subject}</h1><p>{c.sender} · {new Date(c.createdAt).toLocaleString()}</p>
  <div role="status">{location.state?.created?'Analysis saved · ':''}<Status value={c.latestReview?.verdict||'Pending'}/> · Provisional {c.provisionalVerdict} ({c.score}/100)</div>
  <nav className="tabs" aria-label="Case views">{['findings','headers','body','URLs','attachments','review'].map(t=><Link key={t} aria-current={tab===t?'page':undefined} to={'/cases/'+id+'/'+t}>{t}</Link>)}</nav>
- {tab==='review'?<Review item={c} refresh={refresh}/>:<EvidenceView item={c} tab={tab}/>}</>}
+ {tab!=='review'&&<EvidenceView item={c} tab={tab}/>} </>}
  </section>
- {c&&tab!=='review'&&<aside className="inspector"><Review item={c} refresh={refresh}/></aside>}</div>
+ {c&&<aside className={tab==='review'?'fullreview':'inspector'}><Review key={c.id} item={c} refresh={refresh}/></aside>}</div>
 }
 function EvidenceView({item,tab}:{item:Investigation;tab:string}){
  const rows=item.evidence.filter(e=>tab==='headers'?/Header|assertion/.test(e.provenance):e.field===({URLs:'URL',body:'Body',attachments:'Attachment'} as Record<string,string>)[tab])

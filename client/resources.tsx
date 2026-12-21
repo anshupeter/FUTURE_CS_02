@@ -22,7 +22,7 @@ export function Awareness(){
 export function Reports({revision}:{revision:number}){
  const {id}=useParams()
  const [page,set]=useState(1),[message,status]=useState('')
- const {data,error}=useData<{items:Summary[];more:boolean}>('/investigations?limit=30&page='+page,revision)
+ const {data,error}=useData<{items:Summary[];more:boolean}>('/investigations?verdict=Reviewed&limit=30&page='+page,revision)
  const detail=useData<Investigation>(id?'/investigations/'+id:'',revision)
  const c=detail.data
  async function download(){

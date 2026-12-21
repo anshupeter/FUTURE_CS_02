@@ -1,4 +1,4 @@
-import express,{type ErrorRequestHandler} from 'express'
+﻿import express,{type ErrorRequestHandler} from 'express'
 import helmet from 'helmet'
 import {rateLimit} from 'express-rate-limit'
 import multer from 'multer'
@@ -15,7 +15,7 @@ import {report} from './report.ts'
 const host=z.string().toLowerCase().max(253).regex(/^(?:[a-z0-9-]{1,63}\.)+[a-z]{2,63}$/)
 const settings=z.object({boundary:z.union([z.literal(''),host]),brands:z.record(z.string().regex(/^[a-zA-Z0-9]{1,40}$/),host).refine(v=>Object.keys(v).length<=50)})
 const upload=multer({storage:multer.memoryStorage(),limits:{files:1,fields:0,fileSize:maxBytes+1}}).single('file')
-const query=z.object({page:z.coerce.number().int().min(1).max(1e7).default(1),limit:z.coerce.number().int().min(1).max(100).default(30),verdict:z.enum([...verdicts,'Pending','']).default(''),q:z.string().max(180).default('')}).strict()
+const query=z.object({page:z.coerce.number().int().min(1).max(1e7).default(1),limit:z.coerce.number().int().min(1).max(100).default(30),verdict:z.enum([...verdicts,'Pending','Reviewed','']).default(''),q:z.string().max(180).default('')}).strict()
 export function app(db:Database.Database){
  const api=express(),repo=repository(db)
  const router=express.Router()
@@ -81,9 +81,11 @@ export function app(db:Database.Database){
  })
  api.use((_req,res)=>res.status(404).json({error:{code:'MISSING',message:'Route not found'}}))
  const errors:ErrorRequestHandler=(err,_req,res,_next)=>{
+  if(res.headersSent)return _next(err)
   const status=err.status===413||err.code==='LIMIT_FILE_SIZE'?413:err instanceof z.ZodError||err instanceof SyntaxError||err instanceof multer.MulterError||err.status===400?400:500
   res.status(status).json({error:{code:String(status),message:status===413?'Maximum size is 2 MiB':status===400?'Check input format and required fields':'Local service error'}})
  }
  api.use(errors)
  return api
 }
+

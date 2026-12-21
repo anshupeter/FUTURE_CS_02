@@ -5,8 +5,8 @@
 - [ ] Header, sender, URL, body and attachment analyzers
 - [x] Versioned rules and scoring
 - [ ] API and repository tests
-- [ ] Dashboard, investigation detail and review
-- [ ] Awareness center and PDF report
+- [x] Dashboard, investigation detail and review
+- [x] Awareness center and PDF report
 - [ ] Security tests and privacy review
 - [ ] Public sample provenance and manual evaluation
 - [ ] Actual screenshots and final report

@@ -9,7 +9,7 @@ export function report(c:Investigation){
   doc.on('data',b=>chunks.push(b)).on('end',()=>resolve(Buffer.concat(chunks))).on('error',reject)
   function line(text:string,size=10){
    doc.font(size>10?'Helvetica-Bold':'Helvetica').fontSize(size).fillColor(size>10?'#3458b8':'#18212f')
-    .text(text.replace(/[^\x20-\x7e]/g,'?'),{lineGap:3}).moveDown(.55)
+    .text(text.replaceAll(String.fromCharCode(8594),'to').replace(/[^\x20-\x7e]/g,'?'),{lineGap:3}).moveDown(.55)
   }
   line('Phishing Detection & Awareness Report',20)
   line('Future Interns Task 2 / Local analyst / '+new Date().toISOString().slice(0,10)+' / v'+c.rulesVersion)
