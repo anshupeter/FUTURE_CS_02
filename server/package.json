@@ -1,0 +1,24 @@
+{
+  "name": "phishguard-server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "better-sqlite3": "^12",
+    "express": "^5",
+    "express-rate-limit": "*",
+    "helmet": "*",
+    "mailparser": "*",
+    "multer": "^2",
+    "parse5": "*",
+    "pdfkit": "*",
+    "tldts": "*",
+    "zod": "^4",
+    "@types/better-sqlite3": "*",
+    "@types/express": "*",
+    "@types/mailparser": "*",
+    "@types/multer": "*",
+    "@types/pdfkit": "*",
+    "supertest": "*",
+    "@types/supertest": "*"
+  }
+}

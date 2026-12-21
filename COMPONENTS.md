@@ -1,0 +1,12 @@
+# Component contracts
+- AppShell / Navigation / CommandPalette: route navigation, keyboard focus restoration, responsive panels.
+- InvestigationQueue: typed case summaries, search, status filters, pagination, selection and empty/error states.
+- UploadPanel: file/paste modes, size/type feedback, consent and submit progress.
+- EmailViewer: plain text only; metadata and inert excerpts; never dangerouslySetInnerHTML.
+- HeaderInspector: parsed fields, trusted/unverified authentication assertions, unknown values and routing metadata.
+- UrlTable / AttachmentTable: defanged strings and metadata only; no open/download actions for dangerous content.
+- RuleEvidence / RiskBreakdown: rule ID/version, excerpt, weight, group cap, final score and completeness flags.
+- VerdictPanel: provisional vs reviewed status, required reason, save/error feedback.
+- AwarenessLesson / Quiz: local content, explanations, accessible answer controls.
+- ReportPreview: sanitized reviewed evidence and export status.
+- Shared: Button, Input, Tabs, Dialog, Badge, DataTable, EmptyState, ErrorState, Skeleton, Toast. Use typed props, semantic HTML and reusable tokens. Every action must work or be explicitly disabled with reason.

@@ -1,0 +1,29 @@
+{
+  "name": "future_cs_02",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "typescript": "5.9.3",
+    "tsx": "*",
+    "vitest": "*",
+    "concurrently": "*",
+    "@types/node": "*",
+    "@playwright/test": "*",
+    "eslint": "^9",
+    "typescript-eslint": "*"
+  },
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"tsx server/main.ts\" \"vite client\"",
+    "build": "tsc && vite build client",
+    "lint": "eslint client server shared.ts",
+    "test": "vitest run server/unit.test.ts server/rules.test.ts",
+    "test:integration": "vitest run server/api.test.ts",
+    "test:ui": "playwright test",
+    "db:migrate": "tsx server/migrate.ts"
+  }
+}
+
