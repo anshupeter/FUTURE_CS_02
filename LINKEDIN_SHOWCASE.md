@@ -1,19 +1,15 @@
-# LinkedIn Showcase Draft
+﻿# LinkedIn post
 
-> Draft only — review, attach your own screenshots/permitted findings, and publish manually.
+I built PhishGuard for @Future Interns Cyber Security Task 2 to answer a question I wanted an investigation tool to explain clearly. When does a score of zero still need a human review?
 
-Built **PhishGuard** (`FUTURE_CS_02`) as part of **Future Interns** Cyber Security Task 2 (2026).
+I tested the same synthetic meeting notice twice. Both runs scored 0/100. With a trusted receiving gateway configured, the provisional verdict was Safe. Without that trust, the workbench flagged the message for review.
 
-What it does:
-- **100% offline, explainable phishing investigation workbench** (React, TypeScript, Express, SQLite) — no ML, no LLM APIs, no external URL lookups, and no live attachment execution.
-- **Defensive parsing**: 2 MiB size limit, 100 MIME parts, 200,000 text characters, 500 URLs, and a 5-second worker deadline using `mailparser` and `parse5`.
-- **Transparent scoring (Rules v1.0)**: 18 deterministic rules across 5 capped groups (`auth`, `identity`, `language`, `URL`, `attachment`), totaling 0–100, with explicit evidence gaps so missing critical headers block automatic "Safe" verdicts.
-- **Privacy & auditability**: Redacts addresses, query strings, tokens, and secrets before SQLite storage and PDFKit report export; defangs URLs; keeps provisional findings separate from analyst reviews.
-- **Accessibility**: Verified keyboard navigation (`Ctrl+K`, `Escape`, `Tab`), WCAG contrast checks, 200% zoom, and responsive Light/Dark themes from 320px to 1920px.
+A second example showed how the evidence adds up. A payment email requested a one-time code and displayed a different domain from its destination. Six rules matched, giving it a provisional score of 75/100.
 
-Engineering verification:
-- Full TypeScript + Vite build, ESLint, SQLite migrations, 22 unit tests, 4 integration tests (Supertest, Mailparser, Multer 2, bounded worker), and Playwright UI + live-backend QA all pass.
-- Note: Current screenshots and PDF demonstrations use **synthetic test fixtures** only. Real-world detection accuracy is intentionally not claimed until evaluated against permitted public samples with documented provenance.
+PhishGuard runs locally with React, TypeScript, Express and SQLite. Analysts can inspect each finding, record their own verdict and export a reviewed PDF. The tool never follows email links or executes attachments.
 
-Repository: `FUTURE_CS_02`
-@Future Interns #CyberSecurity #PhishingDetection #AppSec #FutureInterns #TypeScript
+The build, 22 unit tests, 5 integration tests and browser workflow passed. These examples use synthetic messages. Real-world detection accuracy remains unmeasured.
+
+https://github.com/anshupeter/FUTURE_CS_02
+
+#FutureInterns #CyberSecurity #PhishingAwareness #TypeScript

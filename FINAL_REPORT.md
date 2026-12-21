@@ -1,49 +1,56 @@
-# Phishing Detection & Awareness Report — Future Interns Task 2
+﻿# Phishing Detection & Awareness Report
 
-- **Project**: PhishGuard (`FUTURE_CS_02`)
-- **Date**: 2026-12-21
-- **Rule Set Version**: `1.0`
-- **Scope**: Local, single-analyst, offline email investigation workbench (not a production client engagement or remote service).
+**Future Interns Cyber Security Task 2 · 2026**
 
-## 1. Executive Summary (Verified Software Status)
+PhishGuard · FUTURE_CS_02 · Prepared by @anshupeter · 21 December 2026 · Rules v1.0
 
-| Check | Status | Details |
-|---|---|---|
-| TypeScript & Vite build | Passed | `npm run build` (`tsc && vite build client`) exited `0` |
-| Lint | Passed | `npm run lint` (`eslint client server shared.ts`) exited `0` |
-| SQLite migration | Passed | `npm run db:migrate` exited `0` (native `better-sqlite3` 12.11.1, Node 24 ABI 137) |
-| Unit tests | Passed | 2 files, 22 tests (`server/unit.test.ts`, `server/rules.test.ts`) |
-| Integration tests | Passed | 2 files, 4 tests (`server/repository.test.ts`, `server/api.test.ts`) |
-| Playwright UI (synthetic) | Passed | 1 workflow across 6 widths (`320`–`1920px`) in Light and Dark themes |
-| Live-backend QA & a11y | Passed | Real Express + Mailparser + SQLite; 0 external requests, 0 contrast failures, 0 unlabeled controls |
-| Real-sample evaluation | Pending | No authorized real samples supplied; **no empirical precision/recall claimed** |
+## Executive summary
 
-## 2. Methodology
+A synthetic payment request scored **75/100**. The strongest evidence was a request for a one-time code combined with a misleading destination. A benign meeting notice scored **0/100** with and without trusted authentication results. Only the trusted configuration supported a provisional Safe verdict.
 
-- **Offline parsing**: Inbound `.eml`, `.txt`, and pasted messages are processed in memory by a bounded worker thread (`server/bounded.ts`, `server/worker.mjs`) with limits of 2 MiB raw size, 100 MIME parts, 200,000 text characters, 500 URLs, and a 5-second timeout. HTML is parsed inertly with `parse5`; no remote images, DNS lookups, HTTP requests, or archive extractions are performed.
-- **Trusted authentication caveat**: `Authentication-Results` headers earn points only when a single matching trusted receiver domain is configured in Settings and present once in the header.
-- **Explainable scoring**: Rule set `1.0` evaluates 18 deterministic rules across five capped groups (`auth` 30, `identity` 35, `language` 35, `URL` 40, `attachment` 30) capped at 100 total. Thresholds: `<30` low observed risk (`Safe` only when critical evidence is present, otherwise `Review required`), `30–59` `Suspicious`, `60+` provisional `Phishing`.
-- **Privacy & separation of verdicts**: `server/privacy.ts` redacts addresses, query parameters, tokens, and secrets before persistence and PDFKit export. Provisional findings are stored separately from analyst verdicts and rationales.
+These are software demonstrations using project-created fixtures. No customer messages, live attachments or independent real-world labels were used. No client engagement or detection accuracy is claimed.
 
-## 3. Verified Synthetic Case Example
+## Method
 
-- **Case ID**: `SYN-001` (synthetic fixture — **not** real-world evaluation data)
-- **Observed indicators**: Sender `example[.]org`, reply-to `example[.]com`, generic greeting, urgency, OTP/credential request, unencrypted HTTP link whose displayed domain (`example[.]com`) differs from its destination (`example[.]org`), untrusted SPF fail (`0` auth points).
-- **Score breakdown**: `auth` 0/30, `identity` 15/35, `language` 35/35 (raw 40 capped), `URL` 25/40, `attachment` 0/30 → **75 / 100** (provisional `Phishing`).
-- **Evidence gap**: Unverified authentication.
-- **Visual evidence**: [live-light-1440.png](evidence/live-light-1440.png), [live-dark-1440.png](evidence/live-dark-1440.png), [synthetic.pdf](evidence/synthetic.pdf).
+The local workbench accepts EML, TXT and pasted source. A bounded worker parses MIME and inspects inert text, sender domains, recorded authentication results, destinations and attachment metadata. Processing is limited to 2 MiB, 100 MIME parts, 200,000 extracted characters, 500 URLs and five seconds. It does not follow links or execute attachments.
 
-## 4. Real Sample Evaluation (Pending)
+Each of 18 rules fires at most once. Caps are 30 for authentication, 35 for identity, 35 for language, 40 for URLs and 30 for attachments. The total is limited to 100. A score below 30 indicates low observed risk only with sufficient evidence. Scores from 30 to 59 indicate Suspicious and 60 or above indicate provisional Phishing. Missing critical evidence blocks automatic Safe.
 
-Record permitted public samples in [evaluation_template.csv](evaluation_template.csv) with provenance, original SHA-256, permission notes, expected label, observed score, provisional verdict, and independent manual review before adding any confusion matrix, precision, or recall figures here.
+## Evidence appendix
 
-## 5. Limitations
+### SYN-001 · Payment confirmation
 
-- English phrase list, exact display-name tokens, single-character brand lookalike checks, and shortener list have limited coverage.
-- Forwarding and third-party payment/notification vendors can produce false positives.
-- Automated redaction can miss contextual personal identifiers; always preview exported PDFs before sharing.
-- No machine learning, threat-intelligence reputation lookup, or cryptographic DKIM verification is performed.
+Project-created synthetic fixture, 21 December 2026. Source is [ui.spec.ts](ui.spec.ts). The [sample PDF](evidence/synthetic.pdf) records a simulated Phishing review. The [live workbench capture](evidence/live-light-1440.png) shows the equivalent scenario before review.
 
-## 6. Employee Awareness Guidance
+| Evidence | Rule | Raw points |
+|---|---|---:|
+| Sender example[.]org and reply address at example[.]com | PH-004 | 15 |
+| Immediate action requested | PH-006 | 10 |
+| Generic greeting | PH-007 | 5 |
+| Request for a one-time code | PH-008 | 25 |
+| HTTP destination | PH-010 | 5 |
+| Displayed example[.]com leads to example[.]org | PH-012 | 20 |
 
-See [11_AWARENESS.md](11_AWARENESS.md) for the checklist covering sender verification, out-of-band confirmation, link inspection, and attachment handling.
+Language contributes 35 of 40 raw points. Identity contributes 15 and URLs contribute 25. The unverified SPF failure contributes zero. No attachment indicator was observed. Total **75/100**, provisional **Phishing**.
+
+The sender pressures the reader to disclose a code and offers a link that points somewhere unexpected. Do not reply or use the link. Verify the payment through a known finance contact and report the message.
+
+### SYN-002 · Meeting notes
+
+Project-created benign control, 21 December 2026. Source is [server/api.test.ts](server/api.test.ts). The message from example[.]org announces a meeting. It contains no links, attachment or request for money or credentials.
+
+With the synthetic receiver mx[.]example[.]org configured and recorded SPF, DKIM and DMARC passes, the API returned **0/100, Safe**. Without that trust setting the same message returned **0/100, Review required**. Neither run recorded an analyst verdict. The expected benign label comes from fixture design. Authentication headers are assertions and can be forged.
+
+## Verification and limitations
+
+Lint, migration, TypeScript and Vite build, 22 unit tests, 5 integration tests and one synthetic Playwright workflow passed. The browser workflow covered 320, 390, 768, 1024, 1440 and 1920 pixel widths in light and dark themes. Test counts measure software behavior only.
+
+The English phrase list and brand matching have limited coverage. Vendors and forwarding can trigger mismatches. Automatic redaction can miss private information. Manually review every export. No authorized real sample set was provided. Real-world evaluation, confusion matrix, precision and recall remain outstanding.
+
+## Employee guidance
+
+Pause before responding to urgency. Confirm requests through a known contact, use official bookmarks, and never send passwords or verification codes. Report suspicious mail through the approved channel. If you clicked, notify IT immediately. If you entered credentials, change them from a trusted device and ask IT to revoke sessions. If you ran a file, follow IT isolation guidance.
+
+## References
+
+[Rules v1.0](04_RULES.md) · [Employee checklist](11_AWARENESS.md) · [Evaluation record](EVALUATION.md) · [Collection policy](14_DATASET_EVIDENCE.md)

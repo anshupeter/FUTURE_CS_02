@@ -7,3 +7,7 @@ The screenshot and PDF demonstrate one synthetic observation set in ui.spec.ts. 
 ## Real sample intake
 
 Keep originals and provenance outside the public tree. Record case ID, permitted source citation, collection date, redistribution terms, original SHA-256, header availability, expected label and rationale before scoring. Include benign controls and aim for at least ten diverse permitted public samples if available. Do not fetch email links or acquire payloads. Match each private record to its case ID and compare the frozen expected label to the provisional result and separate review. Document disagreements, incomplete records and exclusions. Report a confusion matrix with Suspicious and Review required disclosed separately. Define the binary mapping and denominator before reporting any precision or recall. Publish only manually checked, authorized observations.
+
+## Synthetic control · SYN-002
+
+The benign fixture in server/api.test.ts contains meeting notes with no URLs or files. With an explicitly configured synthetic receiver, recorded SPF, DKIM and DMARC passes produced 0/100 and Safe. Without that trust setting the same message produced 0/100 and Review required. The API test checks both outcomes and confirms no analyst verdict was recorded. Neither observation is a real-world sample.

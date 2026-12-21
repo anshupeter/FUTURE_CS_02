@@ -58,3 +58,11 @@ With user approval for npm setup downloads only, ran `npm install --ignore-scrip
   - Saved and visually inspected live-backend screenshots: `evidence/live-light-1440.png` and `evidence/live-dark-1440.png` (clearly labeled `[Synthetic]`).
 - Added ready-to-review deliverables: `evaluation_template.csv` (provenance/evaluation intake schema with synthetic example excluded from real metrics), `FINAL_REPORT.md` (verified engineering results + placeholder for real-sample evaluation), and `LINKEDIN_SHOWCASE.md` (draft tagging `@Future Interns`, not published externally).
 - Still open (external/manual inputs required): permitted real public samples, provenance documentation, independent manual evaluation, and manual review/publication of the final report, GitHub push, and LinkedIn post.
+
+## Publication preparation · 21 December 2026
+
+Verified the workspace after the missing packages had been installed. An isolated npm ci --offline --ignore-scripts initially failed on yocto-queue. Matched 409 incomplete package-lock entries to existing npm cache archives by name and version and checked SHA-512 against cache integrity before filling resolved and integrity fields. The clean offline retry added 470 packages. No new dependencies. Supplied the already working Node 24 Windows x64 better-sqlite3 binding separately because lifecycle scripts were disabled. An automatic native install on another machine is unverified.
+
+Added the SYN-002 benign control in server/api.test.ts. The same meeting notice scored zero in both configurations. A trusted receiver with recorded passes produced Safe. Removing the configured trust produced Review required. The synthetic review in the other case is not a human ground truth label.
+
+Updated publication copy and added the three-page evidence/PhishGuard-report.pdf. Checked footer clearance and extracted text on all pages. Screenshots, the case export and the control use only synthetic data. The repository URL in the LinkedIn draft comes from local Git configuration. No remote availability check, sample download, Git push or social post took place.

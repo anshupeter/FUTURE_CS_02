@@ -107,3 +107,34 @@ it('parses inert synthetic archive metadata and rejects parser limits', async ()
   for (const value of ['x'.repeat(200001), 'https://example.com '.repeat(501), '--part\r\n'.repeat(101)])
     await expect(run(value)).rejects.toThrow()
 }, 25000)
+
+it('distinguishes a benign control from the same message without trusted headers', async () => {
+  const rawText = [
+    'From: Project team <team@example.org>',
+    'Subject: [Synthetic] Meeting notes',
+    'Authentication-Results: mx.example.org; spf=pass; dkim=pass; dmarc=pass',
+    'Content-Type: text/plain',
+    '',
+    'The team meeting is on Thursday in the conference room.',
+  ].join('\r\n')
+  const trusted = await client
+    .post(path)
+    .set(headers)
+    .set('X-Analysis-Config', JSON.stringify({ boundary: 'mx.example.org', brands: {} }))
+    .send({ rawText })
+    .expect(201)
+  expect(trusted.body).toMatchObject({
+    score: 0,
+    provisionalVerdict: 'Safe',
+    completeness: [],
+    findings: [],
+    latestReview: null,
+  })
+  const untrusted = await client.post(path).set(headers).send({ rawText }).expect(201)
+  expect(untrusted.body).toMatchObject({
+    score: 0,
+    provisionalVerdict: 'Review required',
+    latestReview: null,
+  })
+  expect(untrusted.body.completeness).toContain('Unverified authentication')
+}, 15000)

@@ -1,2 +1,4 @@
 case_id,source,collected_at,sample_type,permission,original_sha256,headers_available,expected_label,observed_score,provisional_verdict,reviewed_verdict,notes
 SYN-001,internal synthetic test fixture (example.com / example.org),2026-12-21,synthetic,author-created,N/A,partial (untrusted SPF),Phishing,75,Phishing,Phishing,Software verification only — exclude from real-world accuracy metrics
+SYN-002,server/api.test.ts,2026-12-21,synthetic,project-created,N/A,configured receiver with asserted passes,Safe,0,Safe,,Benign control only - exclude from real metrics
+SYN-002-U,server/api.test.ts,2026-12-21,synthetic,project-created,N/A,same message without configured trust,Safe,0,Review required,,Same control repeated - exclude from real metrics
