@@ -3,10 +3,9 @@ import { analyze, rules } from './server/rules'
 import { link } from './server/links'
 import { report } from './server/report'
 import type { Investigation } from './shared'
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 
-test('synthetic offline workbench and PDF', async ({ page }) => {
-  mkdirSync('evidence', { recursive: true })
+test('synthetic offline workbench and PDF', async ({ page }, testInfo) => {
   const item: Investigation = {
     ...analyze(
       {
@@ -72,7 +71,7 @@ test('synthetic offline workbench and PDF', async ({ page }) => {
       expect(body.toString('ascii', 0, 4)).toBe('%PDF')
       expect(body.toString('latin1').match(/\/Type \/Page\b/g)!.length).toBeGreaterThan(1)
       expect(JSON.stringify(item)).not.toContain('neverstore')
-      writeFileSync('evidence/synthetic.pdf', body)
+      writeFileSync(testInfo.outputPath('synthetic.pdf'), body)
       return route.fulfill({ contentType: 'application/pdf', body })
     }
     return route.fulfill({ json: item })
@@ -109,7 +108,7 @@ test('synthetic offline workbench and PDF', async ({ page }) => {
       ).toBeLessThanOrEqual(width)
       expect(await page.locator('.inspector').isVisible()).toBe(width >= 1200)
       expect(await page.locator('aside').first().isVisible()).toBe(width >= 768)
-      await page.screenshot({ path: 'evidence/' + theme + width + '.png', fullPage: true })
+      await page.screenshot({ path: testInfo.outputPath(theme + width + '.png'), fullPage: true })
     }
   }
   await page.getByLabel('Decision').selectOption('Phishing')
