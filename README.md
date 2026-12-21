@@ -2,7 +2,7 @@
 
 Future Interns Cyber Security Task 2 (2026). A local, single-analyst email investigation workbench. It records explainable provisional findings separately from analyst reviews.
 
-**Verification status** — Client bundle, lint, 22 rule and utility tests, and a synthetic Playwright workflow passed here. Full build, native database migration, parser runtime and API integration remain unverified. See [verification notes](13_MEMORY.md). No real sample evaluation or deployment is claimed.
+**Verification status** — Dependency installation, `package-lock.json`, full TypeScript and Vite build, lint, 22 unit tests, 4 integration tests (SQLite migration, repository, Mailparser, Multer 2, bounded worker, and Supertest API), and both synthetic and live-backend Playwright workflows passed here. See [verification notes](13_MEMORY.md). No real sample evaluation, LinkedIn publication, or deployment is claimed.
 
 ![Synthetic case in the three-panel workspace](evidence/Light1440.png)
 
@@ -10,7 +10,7 @@ Future Interns Cyber Security Task 2 (2026). A local, single-analyst email inves
 
 ## Local setup
 
-Use a clean checkout with Node.js 24 LTS, npm and Chrome for browser tests. Dependencies include a native better-sqlite3 module. Use an approved package source or a prepared offline cache with a compatible native binary. Some environments need a C++ toolchain and matching Node headers. This checkout has no verified lockfile. Do not treat a partial node_modules folder as an installation.
+Use a clean checkout with Node.js 24 LTS, npm and Chrome for browser tests. Dependencies include a native better-sqlite3 module. Use an approved package source or a prepared offline cache with a compatible native binary. Some environments need a C++ toolchain and matching Node headers. This machine used a local MSVC build of better-sqlite3 for Node 24 (ABI 137). The binary is under ignored node_modules and must be rebuilt or restored after a clean install. This checkout has no verified lockfile. Do not treat a partial node_modules folder as an installation.
 
 ```sh
 npm install
