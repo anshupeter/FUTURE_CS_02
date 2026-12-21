@@ -4,13 +4,13 @@
   "type": "module",
   "dependencies": {
     "typescript": "5.9.3",
-    "tsx": "*",
-    "vitest": "*",
-    "concurrently": "*",
-    "@types/node": "*",
-    "@playwright/test": "*",
-    "eslint": "^9",
-    "typescript-eslint": "*"
+    "tsx": "4.23.8",
+    "vitest": "5.1.2",
+    "concurrently": "10.1.0",
+    "@types/node": "26.1.2",
+    "@playwright/test": "1.66.1",
+    "eslint": "9.39.4",
+    "typescript-eslint": "8.76.0"
   },
   "workspaces": [
     "client",
@@ -26,4 +26,3 @@
     "db:migrate": "tsx server/migrate.ts"
   }
 }
-

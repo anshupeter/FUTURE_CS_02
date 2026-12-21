@@ -1,2 +1,2 @@
-import {open} from './db.ts'
+import { open } from './db.ts'
 open().close()
