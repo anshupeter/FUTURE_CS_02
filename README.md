@@ -1,22 +1,51 @@
-﻿# PhishGuard · FUTURE_CS_02
+﻿# PhishGuard (`FUTURE_CS_02`)
 
-PhishGuard is a local email investigation workbench for Future Interns Cyber Security Task 2 (2026). Inspect a message, see which of 18 rules matched, and record an analyst decision with supporting evidence. The application keeps the provisional score and the analyst verdict separate.
+**An offline, explainable email investigation workbench built for Future Interns Cyber Security Task 2 (2026).**
 
-[Project report (PDF)](evidence/PhishGuard-report.pdf) · [Report text](FINAL_REPORT.md) · [Synthetic case export](evidence/synthetic.pdf) · [Employee checklist](11_AWARENESS.md)
+PhishGuard helps a single analyst inspect suspicious emails locally, trace every match across 18 deterministic detection rules, and record an independent verdict backed by sanitized evidence. Provisional risk scores and analyst decisions are always stored separately so human judgment remains the final authority.
 
-![PhishGuard showing six findings for a synthetic email in a three-panel investigation workspace](evidence/live-light-1440.png)
+[Project Report (PDF)](evidence/PhishGuard-report.pdf) · [Report Source](FINAL_REPORT.md) · [Synthetic Case Export](evidence/synthetic.pdf) · [Detection Rules](04_RULES.md) · [Awareness Checklist](11_AWARENESS.md)
 
-[Dark workspace](evidence/live-dark-1440.png) · [Mobile view](evidence/Dark390.png) · [Versioned rules](04_RULES.md)
+![PhishGuard three-panel investigation workspace displaying six findings for a synthetic phishing email in light mode](evidence/live-light-1440.png)
 
-## What the demonstration shows
+[Dark Mode](evidence/live-dark-1440.png) · [Mobile View](evidence/Dark390.png) · [Evaluation Record](EVALUATION.md)
 
-A synthetic message asks for a one-time code and displays a different domain from its destination. Six findings contribute 75 points after group caps. The recorded SPF failure contributes zero because its source is unverified. In a separate benign control, removing trust in the receiver leaves the score at zero but changes the classification from Safe to Review required.
+---
 
-All published examples are synthetic. No real-world accuracy, precision or recall has been measured. See the [evaluation record](EVALUATION.md).
+## Core Design Principles
 
-## Local setup
+- **100% offline analysis** — No external APIs, DNS lookups, reputation queries, remote image loading, or model inference.
+- **Explainable by default** — Every point traces to a versioned rule (`v1.0`), a capped scoring group, and sanitized supporting evidence.
+- **Defensive parsing** — Untrusted email source runs inside a bounded worker thread with strict size, MIME, text, URL, and time limits. Attachments are never opened, unpacked, or executed.
+- **Privacy first** — Email addresses, query parameters, tokens, and secrets are redacted before persistence and PDF export. URLs are defanged and rendered strictly as inert text.
+- **Human in the loop** — Missing critical headers block automatic `Safe` classifications and trigger `Review required`.
 
-Use Node.js 24, npm, and a compatible native build of better-sqlite3. Browser tests also require Chrome. Run these commands from the repository root using an approved package source or a prepared cache.
+---
+
+## Demonstration Overview
+
+In the included synthetic case, a message requests a one-time code under time pressure while displaying a different domain than its link destination:
+
+- **Score**: `75 / 100` (provisional `Phishing`) after group caps
+- **Matched findings**: 6 deterministic rules
+- **Authentication handling**: The recorded SPF failure contributes `0` points because the receiving gateway is unverified
+- **Benign control**: Removing trust in the receiver keeps a benign message at `0` points, but shifts its classification from `Safe` to `Review required`
+
+> **Note on evaluation scope:** All published screenshots, PDFs, and sample metrics come from **synthetic test fixtures**. No real-world phishing accuracy, precision, or recall has been measured. See [EVALUATION.md](EVALUATION.md) for intake rules and status.
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **Node.js 24** and **npm**
+- A compatible native build of **`better-sqlite3`** (matching Node headers and a C++ toolchain may be required if a prebuilt binary is unavailable)
+- **Google Chrome** (required only for browser tests)
+
+### Install & Run
+
+Run these commands from the repository root using an approved package source or prepared offline cache:
 
 ```sh
 npm ci
@@ -24,18 +53,54 @@ npm run db:migrate
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. Vite proxies /api to Express on 127.0.0.1 port 3001. Keep both services on loopback. There is no login or hosted service. The database is phishguard.sqlite in the project root.
+Open **http://127.0.0.1:5173** in your browser. Vite proxies `/api` requests to the local Express server on **http://127.0.0.1:3001**.
 
-Installation may require matching Node headers and a C++ toolchain if a native binary is unavailable. The lockfile was tested in a fresh directory with npm ci --offline --ignore-scripts and a separately supplied Windows x64 Node 24 native binding. The repository excludes installed dependencies and native binaries. Email analysis needs no external services.
+> **Local-only security boundary:** Both services bind strictly to loopback (`127.0.0.1`). There is no authentication layer or hosted deployment mode. Data is persisted locally in `phishguard.sqlite` at the project root.
 
-## Investigate a message
+<details>
+<summary>Offline &amp; native binding note</summary>
 
-1. Under Settings, optionally configure brand domains and a trusted receiver. Only trust a receiving gateway that strips forged assertions and supplies its own result. A matching header alone cannot establish authenticity.
-2. Upload a permitted EML or TXT file, or paste email source. Remove private details first. Analysis runs in a worker with a 2 MiB input limit, a conservative 100-part limit, 200,000 extracted text characters, 500 URLs and a five-second deadline. The parser reads attachment metadata without executing files or unpacking archives.
-3. Expand findings and check evidence gaps. Each rule scores once. Group caps limit the total to 100. Below 30 means low observed risk only with adequate evidence. Scores of 30–59 are suspicious and 60+ indicate provisional phishing. Use Ctrl/Cmd+K to navigate.
-4. Save a review with a reason and preview the PDF. Redaction may miss names or contextual secrets. Check every export before sharing. Deleting a case removes its dependent database records. Separate exports and backups remain.
+The repository excludes installed dependencies and compiled native binaries. The lockfile was verified in a clean directory using `npm ci --offline --ignore-scripts` together with a separately supplied Windows x64 Node 24 native binding for `better-sqlite3`. Email analysis itself requires no network access.
+
+</details>
+
+---
+
+## Investigation Workflow
+
+1. **Configure optional context (Settings)**  
+   Add known brand domains and, if applicable, a trusted receiving gateway. Only trust a receiver whose upstream mail gateway strips forged headers and inserts its own `Authentication-Results` entry—a matching header string alone cannot prove authenticity.
+
+2. **Submit a message**  
+   Upload a permitted `.eml` or `.txt` file or paste raw source (remove private details first). Parsing executes in memory inside an isolated worker enforcing:
+
+   | Constraint | Limit |
+   | --- | --- |
+   | Raw input size | `2 MiB` |
+   | MIME parts (conservative) | `100` |
+   | Extracted text | `200,000` characters |
+   | Extracted URLs | `500` |
+   | Processing deadline | `5` seconds |
+
+   Attachment metadata is inspected safely without extracting archives or executing payloads.
+
+3. **Inspect findings & evidence gaps**  
+   Expand each matched rule to review sanitized evidence, and check the **Evidence gaps** banner for missing or unverified signals. Use **`Ctrl+K` / `Cmd+K`** for quick keyboard navigation.
+
+   - Each rule scores at most once.
+   - Five category caps constrain the final score to **`0–100`**.
+   - **Below `30`**: Low observed risk (`Safe` only when critical evidence is present; otherwise `Review required`)
+   - **`30–59`**: `Suspicious`
+   - **`60+`**: Provisional `Phishing`
+
+4. **Record a review & export**  
+   Save an analyst verdict with a written rationale, preview the formatted report, and export a PDF. Automated redaction can miss contextual names or secrets, so **always review every export before sharing**. Deleting a case cascades through all dependent database records; previously exported PDFs and external backups remain separate.
+
+---
 
 ## Verification
+
+Run the project checks from the repository root:
 
 ```sh
 npm run lint
@@ -45,13 +110,34 @@ npm run build
 npm run test:ui
 ```
 
-The release checks passed on Windows with Node 24.18.1. They cover 22 unit tests, 5 integration tests, and one Playwright workflow across six widths in both themes. Integration tests run the real API, parser worker and in-memory SQLite. Playwright uses intercepted synthetic responses and refreshes the screenshots and sample PDF in evidence/. The live-light and live-dark screenshots came from a separate local backend run.
+| Check | Coverage |
+| --- | --- |
+| `npm run lint` | ESLint across `client/`, `server/`, and `shared.ts` |
+| `npm test` | 22 unit tests covering rule logic, scoring caps, redaction, and URL normalization |
+| `npm run test:integration` | 5 integration tests running the real API, parser worker, and in-memory SQLite |
+| `npm run build` | TypeScript compilation and Vite production bundle |
+| `npm run test:ui` | Playwright workflow across 6 viewport widths in Light and Dark themes |
 
-## Project structure
+All release checks passed on **Windows** with **Node.js 24.18.1**. Playwright uses intercepted synthetic responses and refreshes the screenshots and sample PDF in `evidence/`. The `live-light-1440.png` and `live-dark-1440.png` captures were produced against a live local backend.
 
-- **client/** contains the React, Vite, TypeScript and Tailwind workspace.
-- **server/** contains Express, Mailparser, the rules, SQLite migration, PDFKit export and tests.
-- **shared.ts** defines contracts, caps and version information.
-- **evidence/** contains sanitized synthetic demonstrations. Keep original samples, private provenance and exports outside the public tree.
+---
 
-The rules rely on a limited English phrase list, configured brands and a local shortener list. Forwarding and payment vendors may trigger benign matches. The application performs no DNS lookups, reputation requests, independent authentication verification or model inference.
+## Project Structure
+
+```text
+PhishGuard/
+├── client/        # React, Vite, TypeScript, and Tailwind workbench UI
+├── server/        # Express API, Mailparser worker, rules engine, SQLite migrations, PDFKit export, tests
+├── shared.ts      # Shared types, scoring caps, and rule version constants
+└── evidence/      # Sanitized synthetic screenshots and sample PDFs
+```
+
+Keep original email samples, private provenance notes, and unreviewed exports outside the repository tree.
+
+---
+
+## Known Limitations
+
+- Detection relies on a bounded English phrase list, user-configured brand domains, and a local URL shortener list.
+- Email forwarding services and third-party payment or notification vendors can trigger false positives.
+- No DNS resolution, threat-intelligence reputation checks, cryptographic DKIM signature validation, or machine learning inference is performed.
